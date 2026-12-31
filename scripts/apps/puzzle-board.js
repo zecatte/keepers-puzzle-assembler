@@ -180,6 +180,7 @@ export class PuzzleBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     PuzzleManager.apps.delete(this);
     PuzzleBoard.instances.delete(this.puzzleId);
     window.removeEventListener("keydown", this._onKeyDown ?? (() => {}));
+    this._closeMenu();
     this._cancelDrag();
     return super._onClose?.(options);
   }
@@ -249,7 +250,9 @@ export class PuzzleBoard extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _closeMenu() {
-    this.element?.querySelectorAll(".kpa-menu").forEach(m => m.remove());
+    this._menuEl?.remove();
+    this._menuEl = null;
+    document.querySelectorAll(".kpa-menu").forEach(m => m.remove());
     if (this._menuCloser) window.removeEventListener("pointerdown", this._menuCloser, true);
     this._menuCloser = null;
   }
@@ -347,8 +350,10 @@ export class PuzzleBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     this._moveGhost(ev);
     this._dragMove = e => this._onDragMove(e);
     this._dragUp = e => this._onDragEnd(e);
+    this._dragCancel = () => this._cancelDrag();
     window.addEventListener("pointermove", this._dragMove);
     window.addEventListener("pointerup", this._dragUp);
+    window.addEventListener("pointercancel", this._dragCancel);
     PuzzleManager.playSound(pz, "pickup", false);
   }
 
@@ -434,6 +439,7 @@ export class PuzzleBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     d.el?.classList?.remove("kpa-dragging");
     window.removeEventListener("pointermove", this._dragMove);
     window.removeEventListener("pointerup", this._dragUp);
+    window.removeEventListener("pointercancel", this._dragCancel);
     this._drag = null;
   }
 

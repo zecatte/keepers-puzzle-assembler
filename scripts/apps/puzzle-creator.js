@@ -131,7 +131,7 @@ export class PuzzleCreator extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(j => ({ value: j.uuid, label: j.name, selected: j.uuid === d.rewardUuid }));
     let rewardName = "";
     if (d.rewardUuid) {
-      const doc = fromUuidSync(d.rewardUuid);
+      const doc = fromUuidSync(d.rewardUuid, { strict: false });
       rewardName = doc?.name ?? "(not found)";
       if (doc && !journals.some(j => j.value === d.rewardUuid)) journals.push({ value: d.rewardUuid, label: doc.name, selected: true });
     }
